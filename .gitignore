@@ -1,0 +1,15 @@
+# Downloaded tools and wordlists (fetched by setup.ps1, never committed)
+tools/
+wordlists/
+
+# Per run working data: extracted hashes, potfiles, results, logs.
+# These are specific to the archive you are testing. Keep them out of git.
+work/
+*.potfile
+*.rar
+hash.txt
+cracked.txt
+phase_*.out
+phase_*.err
+*.log
+*.restore
