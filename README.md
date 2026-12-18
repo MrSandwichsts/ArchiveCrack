@@ -99,28 +99,6 @@ The faster your password memory, the faster the result. If you remember the leng
 character set, narrow the masks (`-MaxDigits`, `-MaxAlnum`) so the run spends time where it
 matters.
 
-### Can Rust make it faster?
-
-Short answer: rewriting this orchestrator in Rust gives no speedup for the actual cracking.
-
-The heavy work is not in this script. It is inside hashcat, whose kernels already run on the
-GPU in hand written C, CUDA and OpenCL. This PowerShell file only chooses attacks and reads a
-result file. Porting it to Rust (or C, or Go) would change a few milliseconds of glue around a
-job that runs for hours, so the password still arrives at the same time.
-
-Where real speed actually comes from:
-
-* **Native CUDA instead of the OpenCL fallback.** Installing the CUDA Toolkit lets hashcat use
-  its native CUDA backend, which is often clearly faster than OpenCL on NVIDIA cards. This is
-  usually the single biggest win and needs no code at all.
-* **A current hashcat build** that knows your GPU architecture.
-* **Smarter attacks, not faster glue.** A targeted wordlist, good rules, and masks that match
-  what you remember cut the search space far more than any language choice.
-
-A Rust rewrite would make sense only for a self contained tool that does its own GPU kernels,
-which means reimplementing what hashcat already does well. For password recovery, driving
-hashcat is the right design.
-
 ### Legal
 
 Recovering the password of an archive you own is legitimate. Using these techniques against
@@ -219,28 +197,6 @@ cd ArchiveCrack
 
 Чем точнее вы помните пароль, тем быстрее результат. Если помните длину или набор символов,
 сузьте маски (`-MaxDigits`, `-MaxAlnum`), чтобы перебор тратил время там, где это осмысленно.
-
-### Ускорит ли переписывание на Rust
-
-Коротко: переписать этот оркестратор на Rust не даст прироста в самом переборе.
-
-Тяжёлая работа не в этом скрипте. Она внутри hashcat, чьи ядра уже работают на видеокарте на
-написанных вручную C, CUDA и OpenCL. Этот файл на PowerShell лишь выбирает атаки и читает файл
-с результатом. Перенос на Rust (или C, или Go) изменит пару миллисекунд обвязки вокруг задачи,
-которая идёт часами, так что пароль появится в то же самое время.
-
-Откуда берётся реальная скорость:
-
-* **Нативный CUDA вместо запасного OpenCL.** Установка CUDA Toolkit позволяет hashcat
-  использовать нативный бэкенд CUDA, который на картах NVIDIA часто заметно быстрее OpenCL. Это
-  обычно самый большой выигрыш, и кода не требует вовсе.
-* **Свежая сборка hashcat**, которая знает вашу архитектуру видеокарты.
-* **Умные атаки, а не быстрая обвязка.** Точный словарь, хорошие правила и маски под то, что вы
-  помните, сокращают пространство поиска гораздо сильнее любого выбора языка.
-
-Переписывание на Rust имело бы смысл только для самостоятельного инструмента со своими GPU
-ядрами, а это значит заново сделать то, что hashcat уже делает хорошо. Для восстановления
-паролей правильный дизайн это управлять hashcat.
 
 ### Правовая оговорка
 
