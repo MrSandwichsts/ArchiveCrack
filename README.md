@@ -1,7 +1,7 @@
 # ArchiveCrack
 
-GPU password recovery for RAR archives, built on top of [hashcat](https://hashcat.net) and
-[John the Ripper](https://www.openwall.com/john/). PowerShell orchestration for Windows.
+GPU password recovery for RAR, ZIP and 7z archives, built on top of [hashcat](https://hashcat.net)
+and [John the Ripper](https://www.openwall.com/john/). PowerShell orchestration for Windows.
 
 > Use this only on archives you own or are explicitly authorized to test.
 
@@ -11,12 +11,24 @@ GPU password recovery for RAR archives, built on top of [hashcat](https://hashca
 
 ### What it does
 
-ArchiveCrack recovers a forgotten password for a RAR archive in three steps:
+ArchiveCrack recovers a forgotten password for a RAR, ZIP or 7z archive in three steps:
 
-1. `rar2john` reads the archive header and extracts the small password verifier block.
+1. The matching extractor (`rar2john`, `zip2john` or `7z2john`) reads the archive header and
+   extracts the small password verifier block.
 2. hashcat runs that verifier on your GPU and tests password candidates against it.
 3. The script walks a staged plan (dictionary, then dictionary with mutation rules, then
    brute force masks) and stops the moment the password is found.
+
+Supported formats and the hashcat mode chosen automatically:
+
+| Format | hashcat mode |
+| --- | --- |
+| RAR3 with encrypted headers (-hp) | 12500 |
+| RAR3 with encrypted data (-p) | 23700 |
+| RAR5 | 13000 |
+| 7-Zip | 11600 |
+| ZIP (WinZip AES) | 13600 |
+| ZIP (legacy PKZIP) | 17200 |
 
 **Privacy by design.** The tool never opens, lists or extracts the files inside the archive.
 It only works with the tiny verifier from the header, so the contents stay private the whole
@@ -28,6 +40,8 @@ you do with the archive after that is up to you.
 * Windows with PowerShell 5.1 or newer.
 * An NVIDIA or AMD GPU with current drivers (hashcat also runs on CPU, just slower).
 * About 600 MB of free space for the tools and the rockyou wordlist.
+* For 7z archives only: Perl, used to run `7z2john.pl`. Git for Windows already ships one, so
+  no extra install is usually needed.
 
 ### Install
 
@@ -43,8 +57,10 @@ cd ArchiveCrack
 ### Usage
 
 ```powershell
-# simplest form
+# simplest form (works for .rar, .zip and .7z)
 .\crack.ps1 -Archive .\archive.rar
+.\crack.ps1 -Archive .\secret.7z
+.\crack.ps1 -Archive .\photos.zip
 
 # wider brute force, and allow long passwords (slower)
 .\crack.ps1 -Archive C:\data\backup.rar -MaxAlnum 7 -NoOptimized
@@ -117,12 +133,24 @@ you use this tool.
 
 ### Что это
 
-ArchiveCrack восстанавливает забытый пароль к RAR архиву в три шага:
+ArchiveCrack восстанавливает забытый пароль к архиву RAR, ZIP или 7z в три шага:
 
-1. `rar2john` читает заголовок архива и достаёт небольшой проверочный блок пароля.
+1. Подходящий экстрактор (`rar2john`, `zip2john` или `7z2john`) читает заголовок архива и
+   достаёт небольшой проверочный блок пароля.
 2. hashcat запускает этот блок на видеокарте и проверяет против него варианты паролей.
 3. Скрипт идёт по плану (словарь, затем словарь с правилами мутаций, затем перебор по маскам)
    и останавливается сразу, как только пароль найден.
+
+Поддерживаемые форматы и режим hashcat, который выбирается автоматически:
+
+| Формат | Режим hashcat |
+| --- | --- |
+| RAR3 с шифрованными заголовками (-hp) | 12500 |
+| RAR3 с шифрованными данными (-p) | 23700 |
+| RAR5 | 13000 |
+| 7-Zip | 11600 |
+| ZIP (WinZip AES) | 13600 |
+| ZIP (старый PKZIP) | 17200 |
 
 **Приватность заложена в дизайн.** Инструмент никогда не открывает, не перечисляет и не
 распаковывает файлы внутри архива. Он работает только с крошечным проверочным блоком из
@@ -134,6 +162,8 @@ ArchiveCrack восстанавливает забытый пароль к RAR �
 * Windows с PowerShell 5.1 или новее.
 * Видеокарта NVIDIA или AMD со свежими драйверами (hashcat работает и на CPU, но медленнее).
 * Около 600 МБ свободного места под инструменты и словарь rockyou.
+* Только для архивов 7z: Perl, чтобы запустить `7z2john.pl`. В Git для Windows он уже есть,
+  так что отдельно ставить обычно не нужно.
 
 ### Установка
 
@@ -149,8 +179,10 @@ cd ArchiveCrack
 ### Использование
 
 ```powershell
-# самый простой вариант
+# самый простой вариант (работает для .rar, .zip и .7z)
 .\crack.ps1 -Archive .\archive.rar
+.\crack.ps1 -Archive .\secret.7z
+.\crack.ps1 -Archive .\photos.zip
 
 # более широкий перебор, с разрешением длинных паролей (медленнее)
 .\crack.ps1 -Archive C:\data\backup.rar -MaxAlnum 7 -NoOptimized
